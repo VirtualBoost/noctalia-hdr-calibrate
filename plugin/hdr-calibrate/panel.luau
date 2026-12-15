@@ -12,9 +12,9 @@ local ROWS = {
 local EDID_FIELDS = { peak = "max", black = "min" }
 
 -- Labels wrap only with maxWidth + maxLines. The panel is 600 wide with 10 of
--- padding; cards inside it pad another 10.
+-- padding; cards inside it pad another 10, and each setting's box another 8.
 local TEXT_WIDTH = 580
-local CARD_TEXT_WIDTH = 560
+local SETTING_TEXT_WIDTH = 544
 
 local snapshot = { available = false, outputs = {} }
 local closeButton = true
@@ -87,9 +87,17 @@ local function row(output, spec)
   })
   local children = { line }
   if spec.note ~= nil then
-    table.insert(children, ui.label({ text = tr(spec.note), fontSize = 10, color = "on_surface_variant", maxWidth = CARD_TEXT_WIDTH, maxLines = 4 }))
+    table.insert(children, ui.label({ text = tr(spec.note), fontSize = 10, color = "on_surface_variant", maxWidth = SETTING_TEXT_WIDTH, maxLines = 4 }))
   end
-  return ui.column({ key = `{output.connector}-{spec.test}`, gap = 4 }, children)
+  -- A box per setting, so a note reads as part of the setting above it.
+  return ui.column({
+    key = `{output.connector}-{spec.test}`,
+    gap = 6,
+    padding = 8,
+    radius = 6,
+    border = "outline_variant/0.4",
+    borderWidth = 1,
+  }, children)
 end
 
 local function outputCard(output)
