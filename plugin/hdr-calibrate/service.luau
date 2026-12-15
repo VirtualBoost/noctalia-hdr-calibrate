@@ -312,6 +312,19 @@ end
 
 -- Writes `newText`, keeps the old file as <path>.hdrcal.bak, and puts it back
 -- if Umbriel rejects the result.
+-- Umbriel reloads the file 150 ms after it changes, so a refresh straight after a
+-- write still reads the old values. Show the written value at once, then confirm
+-- with a refresh once the reload has happened.
+local function refreshAfterReload(output, test, value)
+  -- A refresh during the test (HDR modesets) may have replaced the output table.
+  local current = findOutput(output.connector) or output
+  current.values[test] = value
+  publish()
+  noctalia.runAsync({ "sleep", "0.5" }, function(_result)
+    refresh()
+  end, TIMEOUT_MS)
+end
+
 local function writeConfig(path, oldText, newText, onDone)
   noctalia.writeFile(path .. ".hdrcal.bak", oldText)
   local ok, err = noctalia.writeFile(path, newText)
@@ -348,11 +361,12 @@ local function saveValue(output, test, value)
     if ok then
       state.message = tr("message.saved", { output = output.label, key = spec.key, value = formatted })
       noctalia.notify(tr("title"), state.message)
+      refreshAfterReload(output, test, tonumber(formatted))
     else
       state.error = message
       noctalia.notifyError(tr("title"), message)
+      refresh()
     end
-    refresh()
   end)
 end
 
@@ -372,10 +386,11 @@ local function resetValue(output, test)
   writeConfig(path, text, newText, function(ok, message)
     if ok then
       state.message = tr("message.reset", { output = output.label, key = spec.key })
+      refreshAfterReload(output, test, nil)
     else
       state.error = message
+      refresh()
     end
-    refresh()
   end)
 end
 
