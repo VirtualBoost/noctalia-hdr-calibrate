@@ -11,6 +11,11 @@ local ROWS = {
 }
 local EDID_FIELDS = { peak = "max", black = "min" }
 
+-- Labels wrap only with maxWidth + maxLines. The panel is 600 wide with 10 of
+-- padding; cards inside it pad another 10.
+local TEXT_WIDTH = 580
+local CARD_TEXT_WIDTH = 560
+
 local snapshot = { available = false, outputs = {} }
 local closeButton = true
 
@@ -82,7 +87,7 @@ local function row(output, spec)
   })
   local children = { line }
   if spec.note ~= nil then
-    table.insert(children, ui.label({ text = tr(spec.note), fontSize = 10, color = "on_surface_variant", wrap = true }))
+    table.insert(children, ui.label({ text = tr(spec.note), fontSize = 10, color = "on_surface_variant", maxWidth = CARD_TEXT_WIDTH, maxLines = 4 }))
   end
   return ui.column({ key = `{output.connector}-{spec.test}`, gap = 4 }, children)
 end
@@ -134,7 +139,7 @@ local function render()
   if snapshot.available ~= true then
     table.insert(children, ui.label({ text = tr("panel.loading"), color = "on_surface_variant", fontSize = 12 }))
   elseif #cards == 0 then
-    table.insert(children, ui.label({ text = tr("panel.no_hdr"), color = "on_surface_variant", fontSize = 12, wrap = true }))
+    table.insert(children, ui.label({ text = tr("panel.no_hdr"), color = "on_surface_variant", fontSize = 12, maxWidth = TEXT_WIDTH, maxLines = 6 }))
   end
   table.insert(children, ui.scroll({ flexGrow = 1, gap = 8 }, cards))
 
@@ -143,17 +148,17 @@ local function render()
       text = tr("panel.not_hdr", { outputs = table.concat(others, ", ") }),
       color = "on_surface_variant",
       fontSize = 10,
-      wrap = true,
+      maxWidth = TEXT_WIDTH, maxLines = 6,
     }))
   end
   table.insert(children, ui.separator({}))
-  table.insert(children, ui.label({ text = tr("panel.how"), color = "on_surface_variant", fontSize = 11, wrap = true }))
+  table.insert(children, ui.label({ text = tr("panel.how"), color = "on_surface_variant", fontSize = 11, maxWidth = TEXT_WIDTH, maxLines = 6 }))
 
   if type(snapshot.message) == "string" and snapshot.message ~= "" then
-    table.insert(children, ui.label({ text = snapshot.message, color = "primary", fontSize = 11, wrap = true }))
+    table.insert(children, ui.label({ text = snapshot.message, color = "primary", fontSize = 11, maxWidth = TEXT_WIDTH, maxLines = 6 }))
   end
   if type(snapshot.error) == "string" and snapshot.error ~= "" then
-    table.insert(children, ui.label({ text = snapshot.error, color = "error", fontSize = 11, wrap = true }))
+    table.insert(children, ui.label({ text = snapshot.error, color = "error", fontSize = 11, maxWidth = TEXT_WIDTH, maxLines = 6 }))
   end
 
   panel.render(ui.column({ flexGrow = 1, gap = 10, padding = 10 }, children))
