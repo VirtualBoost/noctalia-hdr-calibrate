@@ -16,7 +16,7 @@ license = "MIT"
 dependencies = ["umbriel"]
 tags = ["umbriel", "display", "utility"]
 icon = "hdr"
-description = "Calibrate an HDR monitor's peak, full-screen and black luminance for Umbriel with test patterns."
+description = "Calibrate an HDR monitor's peak brightness and black level for Umbriel with test patterns."
 
 [[setting]]
 key = "helper_command"

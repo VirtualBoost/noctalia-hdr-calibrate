@@ -12,9 +12,9 @@ EDID's guess.
 Full-screen brightness (`hdr_max_average_luminance`) has no test. A monitor's
 power limiter, ABL on OLEDs, dims the whole frame evenly. A full-screen
 pattern therefore only finds the same clip point as the peak test, not the
-real full-screen brightness. The panel shows the configured value, or the
-EDID value if none is set, and can remove a saved value. Set it by hand from
-a light meter reading if you have one.
+real full-screen brightness. The plugin leaves the key alone. Umbriel uses
+the EDID value unless you set it by hand, for example from a light meter
+reading.
 
 ## Parts
 
