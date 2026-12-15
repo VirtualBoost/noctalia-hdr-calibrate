@@ -6,8 +6,8 @@
 -- pattern takes the whole output and the keyboard.
 
 local ROWS = {
-  { test = "peak", key = "row.peak", hint = "row.peak_hint", glyph = "sun-high" },
-  { test = "black", key = "row.black", hint = "row.black_hint", glyph = "moon", note = "row.black_note" },
+  { test = "peak", key = "row.peak", hint = "row.peak_hint", glyph = "sun-high", config = "hdr_max_luminance" },
+  { test = "black", key = "row.black", hint = "row.black_hint", glyph = "moon", config = "hdr_min_luminance", note = "row.black_note" },
 }
 local EDID_FIELDS = { peak = "max", black = "min" }
 
@@ -15,6 +15,9 @@ local EDID_FIELDS = { peak = "max", black = "min" }
 -- padding; cards inside it pad another 10, and each setting's box another 8.
 local TEXT_WIDTH = 580
 local SETTING_TEXT_WIDTH = 544
+-- The reset button is only shown when a value is saved; this slot keeps the
+-- Calibrate buttons lined up either way.
+local RESET_SLOT_WIDTH = 28
 
 local snapshot = { available = false, outputs = {} }
 local closeButton = true
@@ -43,14 +46,35 @@ local function valueLabel(output, test)
     return tr("value.testing"), "primary"
   end
   local value = output.values[test]
+  local edid = type(output.edid) == "table" and output.edid[EDID_FIELDS[test]] or nil
+  local hasEdid = type(edid) == "number" and edid > 0
   if value ~= nil then
+    if hasEdid then
+      return tr("value.set_edid", { value = nits(test, value), edid = nits(test, edid) }), "on_surface"
+    end
     return tr("value.set", { value = nits(test, value) }), "on_surface"
   end
-  local edid = type(output.edid) == "table" and output.edid[EDID_FIELDS[test]] or nil
-  if type(edid) == "number" and edid > 0 then
+  if hasEdid then
     return tr("value.edid", { value = nits(test, edid) }), "on_surface_variant"
   end
   return tr("value.unknown"), "on_surface_variant"
+end
+
+local function resetSlot(output, spec, busy)
+  local children = {}
+  if output.values[spec.test] ~= nil then
+    table.insert(children, ui.button({
+      glyph = "restore",
+      variant = "ghost",
+      controlSize = "sm",
+      tooltip = tr("button.reset", { key = spec.config }),
+      enabled = not busy,
+      onClick = function()
+        request({ action = "reset", connector = output.connector, test = spec.test })
+      end,
+    }))
+  end
+  return ui.row({ width = RESET_SLOT_WIDTH, justify = "center", align = "center" }, children)
 end
 
 local function row(output, spec)
@@ -68,22 +92,14 @@ local function row(output, spec)
       glyph = "player-play",
       variant = "outline",
       controlSize = "sm",
+      tooltip = tr("button.test_tooltip", { key = spec.config }),
       enabled = not busy,
       onClick = function()
         panel.close()
         request({ action = "test", connector = output.connector, test = spec.test })
       end,
     }),
-    ui.button({
-      glyph = "restore",
-      variant = "ghost",
-      controlSize = "sm",
-      tooltip = tr("button.reset"),
-      enabled = not busy and output.values[spec.test] ~= nil,
-      onClick = function()
-        request({ action = "reset", connector = output.connector, test = spec.test })
-      end,
-    }),
+    resetSlot(output, spec, busy),
   })
   local children = { line }
   if spec.note ~= nil then

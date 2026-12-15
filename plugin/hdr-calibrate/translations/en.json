@@ -12,26 +12,28 @@
   },
   "row": {
     "peak": "Peak brightness",
-    "peak_hint": "10% window · hdr_max_luminance",
+    "peak_hint": "10% window",
     "black": "Black level",
-    "black_hint": "Darkest visible step · hdr_min_luminance",
+    "black_hint": "Darkest visible step",
     "black_note": "Mostly for LCDs, where the backlight makes black glow a little and games can lift shadow detail above it. On an OLED black is an unlit pixel, so this value barely changes anything and the EDID value is fine."
   },
   "value": {
     "set": "{value} nits",
-    "edid": "{value} (EDID)",
+    "set_edid": "{value} nits · EDID {edid}",
+    "edid": "{value} nits (EDID)",
     "unknown": "unknown",
     "live": "{value} nits…",
     "testing": "starting…"
   },
   "card": {
-    "hdr_mode": "hdr = {mode}"
+    "hdr_mode": "HDR: {mode}"
   },
   "button": {
     "test": "Calibrate",
-    "reset": "Remove the saved value, so the monitor's EDID applies again",
+    "reset": "Reset to the EDID value (removes {key})",
     "refresh": "Refresh",
-    "settings": "Settings"
+    "settings": "Settings",
+    "test_tooltip": "Find the value with a test pattern and save it as {key}"
   },
   "panel": {
     "loading": "Reading outputs…",
