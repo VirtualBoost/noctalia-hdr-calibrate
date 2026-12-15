@@ -76,3 +76,9 @@ Add the "HDR Calibration" widget to a bar, or open the panel with
   the value to give games.
 - Needs Umbriel with per-output `hdr_*_luminance` keys (the luminance override
   patch on the `patches` branch).
+
+## About
+
+I made this plugin with Claude, Anthropic's AI coding assistant, which wrote
+the code and documentation with me. I tested it on my own monitors, and I am
+responsible for it as its author.
