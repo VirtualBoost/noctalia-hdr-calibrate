@@ -18,8 +18,7 @@
     "black_note": "Mostly for LCDs, where the backlight makes black glow a little and games can lift shadow detail above it. On an OLED black is an unlit pixel, so this value barely changes anything and the EDID value is fine."
   },
   "value": {
-    "set": "{value} nits",
-    "set_edid": "{value} nits · EDID {edid}",
+    "set": "{value} nits (calibrated)",
     "edid": "{value} nits (EDID)",
     "unknown": "unknown",
     "live": "{value} nits…",
@@ -33,7 +32,8 @@
     "reset": "Reset to the EDID value (removes {key})",
     "refresh": "Refresh",
     "settings": "Settings",
-    "test_tooltip": "Find the value with a test pattern and save it as {key}"
+    "test_tooltip": "Find the value with a test pattern and save it as {key}",
+    "reset_edid": "Reset to the EDID value, {edid} nits (removes {key})"
   },
   "panel": {
     "loading": "Reading outputs…",

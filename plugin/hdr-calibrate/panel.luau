@@ -37,6 +37,14 @@ local function nits(test, value)
   return string.format("%d", math.floor(value + 0.5))
 end
 
+local function edidValue(output, test)
+  local edid = type(output.edid) == "table" and output.edid[EDID_FIELDS[test]] or nil
+  if type(edid) == "number" and edid > 0 then
+    return edid
+  end
+  return nil
+end
+
 local function valueLabel(output, test)
   local running = snapshot.running
   if running ~= nil and running.connector == output.connector and running.test == test then
@@ -46,18 +54,22 @@ local function valueLabel(output, test)
     return tr("value.testing"), "primary"
   end
   local value = output.values[test]
-  local edid = type(output.edid) == "table" and output.edid[EDID_FIELDS[test]] or nil
-  local hasEdid = type(edid) == "number" and edid > 0
   if value ~= nil then
-    if hasEdid then
-      return tr("value.set_edid", { value = nits(test, value), edid = nits(test, edid) }), "on_surface"
-    end
     return tr("value.set", { value = nits(test, value) }), "on_surface"
   end
-  if hasEdid then
+  local edid = edidValue(output, test)
+  if edid ~= nil then
     return tr("value.edid", { value = nits(test, edid) }), "on_surface_variant"
   end
   return tr("value.unknown"), "on_surface_variant"
+end
+
+local function resetTooltip(output, spec)
+  local edid = edidValue(output, spec.test)
+  if edid ~= nil then
+    return tr("button.reset_edid", { edid = nits(spec.test, edid), key = spec.config })
+  end
+  return tr("button.reset", { key = spec.config })
 end
 
 local function resetSlot(output, spec, busy)
@@ -67,7 +79,7 @@ local function resetSlot(output, spec, busy)
       glyph = "restore",
       variant = "ghost",
       controlSize = "sm",
-      tooltip = tr("button.reset", { key = spec.config }),
+      tooltip = resetTooltip(output, spec),
       enabled = not busy,
       onClick = function()
         request({ action = "reset", connector = output.connector, test = spec.test })
