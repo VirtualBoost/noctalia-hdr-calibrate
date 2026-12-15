@@ -1,0 +1,59 @@
+# HDR Calibration for Umbriel + Noctalia
+
+Measures what an HDR monitor really shows and saves it as Umbriel's per-output
+HDR luminance keys, so games and video tone-map to the panel instead of to the
+EDID's guess.
+
+| Test | Pattern | Saves |
+| --- | --- | --- |
+| Peak brightness | 10% window at 10000 nits; raise the inner square until it disappears | `hdr_max_luminance` |
+| Full-screen brightness | Whole screen at 10000 nits; same inner square | `hdr_max_average_luminance` |
+| Black level | Black screen; raise a square until it just shows | `hdr_min_luminance` |
+
+## Parts
+
+- `helper/`: `umbriel-hdr-pattern`, a small Wayland client. It draws the
+  pattern full-screen on one output as a layer-shell overlay, in 16-bit
+  `XBGR16161616` tagged BT.2020/PQ through color-management-v1. On an HDR
+  output Umbriel passes PQ through without tone mapping or scaling, so a pixel
+  encoded at N nits reaches the monitor as N nits. `--edid <connector>` prints
+  the monitor's own HDR static metadata as JSON.
+- `plugin/hdr-calibrate/`: the Noctalia plugin. Its service forces
+  `hdr = "on"` for the test (and, for the brightness tests, lifts the HDR
+  metadata to 10000 nits) as runtime overrides, runs the helper, restores every
+  override, and writes the result to Umbriel's config file. The file is
+  validated after the edit and put back if Umbriel rejects it; the previous
+  version stays next to it as `config.toml.hdrcal.bak`.
+
+## Install
+
+```sh
+cd helper
+meson setup build -Dprefix=$HOME/.local
+meson install -C build
+
+noctalia msg plugins source add local-hdr path ~/Kod/noctalia-hdr-calibrate/plugin
+noctalia msg plugins enable virtualboost/hdr-calibrate
+```
+
+Add the "HDR Calibration" widget to a bar, or open the panel with
+`noctalia msg panel-toggle virtualboost/hdr-calibrate:panel`.
+
+## Keys in a test
+
+| Key | Brightness tests | Black level |
+| --- | --- | --- |
+| Up / Down | ±10 nits | ×1.25 / ÷1.25 |
+| Left / Right | ±1 nit | ×1.05 / ÷1.05 |
+| PgUp / PgDn | ±100 nits | ×2 / ÷2 |
+| Enter | save | save |
+| Esc | cancel | cancel |
+| H | hide the text | hide the text |
+
+## Notes
+
+- Monitors that tone-map in their HDR mode fade the square out instead of
+  clipping it. The point where it becomes indistinguishable is still the value
+  to give games: content above it is compressed by the monitor anyway.
+- Needs Umbriel with per-output `hdr_*_luminance` keys (the luminance override
+  patch on the `patches` branch).

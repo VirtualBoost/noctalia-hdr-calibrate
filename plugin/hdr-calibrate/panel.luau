@@ -1,0 +1,178 @@
+--!nonstrict
+-- HDR Calibration panel - one card per HDR output, one row per calibrated value.
+--
+-- Every button is a request on "hdrcal.request"; the service answers with a fresh
+-- "hdrcal.state" snapshot. The panel closes when a test starts, because the
+-- pattern takes the whole output and the keyboard.
+
+local ROWS = {
+  { test = "peak", key = "row.peak", hint = "row.peak_hint", glyph = "sun-high" },
+  { test = "full", key = "row.full", hint = "row.full_hint", glyph = "sun" },
+  { test = "black", key = "row.black", hint = "row.black_hint", glyph = "moon" },
+}
+local EDID_FIELDS = { peak = "max", full = "max_average", black = "min" }
+
+local snapshot = { available = false, outputs = {} }
+local closeButton = true
+
+local function tr(key, subst)
+  return noctalia.tr(key, subst)
+end
+
+local function request(value)
+  noctalia.state.set("hdrcal.request", value)
+end
+
+local function nits(test, value)
+  if test == "black" then
+    return string.format("%.4f", value)
+  end
+  return string.format("%d", math.floor(value + 0.5))
+end
+
+local function valueLabel(output, test)
+  local running = snapshot.running
+  if running ~= nil and running.connector == output.connector and running.test == test then
+    if running.value ~= nil then
+      return tr("value.live", { value = nits(test, running.value) }), "primary"
+    end
+    return tr("value.testing"), "primary"
+  end
+  local value = output.values[test]
+  if value ~= nil then
+    return tr("value.set", { value = nits(test, value) }), "on_surface"
+  end
+  local edid = type(output.edid) == "table" and output.edid[EDID_FIELDS[test]] or nil
+  if type(edid) == "number" and edid > 0 then
+    return tr("value.edid", { value = nits(test, edid) }), "on_surface_variant"
+  end
+  return tr("value.unknown"), "on_surface_variant"
+end
+
+local function row(output, spec)
+  local text, color = valueLabel(output, spec.test)
+  local busy = snapshot.running ~= nil
+  return ui.row({ key = `{output.connector}-{spec.test}`, gap = 8, align = "center" }, {
+    ui.glyph({ name = spec.glyph, size = 16, color = "on_surface_variant" }),
+    ui.column({ gap = 1, flexGrow = 1 }, {
+      ui.label({ text = tr(spec.key), fontSize = 12, fontWeight = "medium" }),
+      ui.label({ text = tr(spec.hint), fontSize = 10, color = "on_surface_variant", maxLines = 1 }),
+    }),
+    ui.label({ text = text, fontSize = 12, color = color }),
+    ui.button({
+      text = tr("button.test"),
+      glyph = "player-play",
+      variant = "outline",
+      controlSize = "sm",
+      enabled = not busy,
+      onClick = function()
+        panel.close()
+        request({ action = "test", connector = output.connector, test = spec.test })
+      end,
+    }),
+    ui.button({
+      glyph = "restore",
+      variant = "ghost",
+      controlSize = "sm",
+      tooltip = tr("button.reset"),
+      enabled = not busy and output.values[spec.test] ~= nil,
+      onClick = function()
+        request({ action = "reset", connector = output.connector, test = spec.test })
+      end,
+    }),
+  })
+end
+
+local function outputCard(output)
+  local mode = output.hdrMode or "off"
+  local children = {
+    ui.row({ gap = 8, align = "center" }, {
+      ui.glyph({ name = "device-desktop", size = 18, color = "primary" }),
+      ui.label({ text = output.label, fontWeight = "bold", fontSize = 13, flexGrow = 1 }),
+      ui.label({ text = tr("card.hdr_mode", { mode = mode }), fontSize = 11, color = "on_surface_variant" }),
+    }),
+  }
+  for _, spec in ipairs(ROWS) do
+    table.insert(children, row(output, spec))
+  end
+  return ui.column({ gap = 8, padding = 10, radius = 8, fill = "surface_container/0.35" }, children)
+end
+
+local function render()
+  local headerContent = {
+    ui.glyph({ name = "hdr", size = 20, color = "primary" }),
+    ui.label({ text = tr("title"), fontSize = 16, fontWeight = "bold", flexGrow = 1 }),
+    ui.button({
+      glyph = "refresh",
+      variant = "ghost",
+      tooltip = tr("button.refresh"),
+      onClick = function()
+        request({ action = "refresh" })
+      end,
+    }),
+    ui.button({ glyph = "settings", variant = "ghost", tooltip = tr("button.settings"), onClick = "onSettings" }),
+  }
+  if closeButton then
+    table.insert(headerContent, ui.button({ glyph = "close", variant = "ghost", onClick = "onCloseClicked" }))
+  end
+  local children = { ui.row({ align = "center", gap = 8 }, headerContent) }
+
+  local cards = {}
+  local others = {}
+  for _, output in ipairs(snapshot.outputs or {}) do
+    if output.hdrCapable then
+      table.insert(cards, outputCard(output))
+    else
+      table.insert(others, output.label)
+    end
+  end
+
+  if snapshot.available ~= true then
+    table.insert(children, ui.label({ text = tr("panel.loading"), color = "on_surface_variant", fontSize = 12 }))
+  elseif #cards == 0 then
+    table.insert(children, ui.label({ text = tr("panel.no_hdr"), color = "on_surface_variant", fontSize = 12, wrap = true }))
+  end
+  table.insert(children, ui.scroll({ flexGrow = 1, gap = 8 }, cards))
+
+  if #others > 0 then
+    table.insert(children, ui.label({
+      text = tr("panel.not_hdr", { outputs = table.concat(others, ", ") }),
+      color = "on_surface_variant",
+      fontSize = 10,
+      wrap = true,
+    }))
+  end
+  table.insert(children, ui.separator({}))
+  table.insert(children, ui.label({ text = tr("panel.how"), color = "on_surface_variant", fontSize = 11, wrap = true }))
+
+  if type(snapshot.message) == "string" and snapshot.message ~= "" then
+    table.insert(children, ui.label({ text = snapshot.message, color = "primary", fontSize = 11, wrap = true }))
+  end
+  if type(snapshot.error) == "string" and snapshot.error ~= "" then
+    table.insert(children, ui.label({ text = snapshot.error, color = "error", fontSize = 11, wrap = true }))
+  end
+
+  panel.render(ui.column({ flexGrow = 1, gap = 10, padding = 10 }, children))
+end
+
+function onSettings()
+  noctalia.openSettings()
+end
+
+function onCloseClicked()
+  panel.close()
+end
+
+function onOpen(_context)
+  closeButton = noctalia.getSetting("shell.show_close_buttons") ~= false
+  snapshot = noctalia.state.get("hdrcal.state") or snapshot
+  render()
+  request({ action = "refresh" })
+end
+
+noctalia.state.watch("hdrcal.state", function(value)
+  if type(value) == "table" then
+    snapshot = value
+    render()
+  end
+end)

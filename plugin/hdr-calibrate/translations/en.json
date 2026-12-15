@@ -1,0 +1,60 @@
+{
+  "title": "HDR Calibration",
+  "settings": {
+    "helper_command": {
+      "label": "Pattern helper",
+      "description": "Path or name of the umbriel-hdr-pattern program that draws the test patterns."
+    },
+    "config_path": {
+      "label": "Umbriel config file",
+      "description": "Where calibrated values are saved. Umbriel reloads it by itself."
+    },
+    "lift_metadata": {
+      "label": "Lift HDR metadata during tests",
+      "description": "Send 10000 nits as the content's maximum while a brightness test runs, so a monitor that tone-maps to the metadata does not hide its real limit."
+    }
+  },
+  "row": {
+    "peak": "Peak brightness",
+    "peak_hint": "10% window · hdr_max_luminance",
+    "full": "Full-screen brightness",
+    "full_hint": "Whole screen · hdr_max_average_luminance",
+    "black": "Black level",
+    "black_hint": "Darkest visible step · hdr_min_luminance"
+  },
+  "value": {
+    "set": "{value} nits",
+    "edid": "{value} (EDID)",
+    "unknown": "unknown",
+    "live": "{value} nits…",
+    "testing": "starting…"
+  },
+  "card": {
+    "hdr_mode": "hdr = {mode}"
+  },
+  "button": {
+    "test": "Test",
+    "reset": "Remove the saved value, so the monitor's EDID applies again",
+    "refresh": "Refresh",
+    "settings": "Settings"
+  },
+  "panel": {
+    "loading": "Reading outputs…",
+    "no_hdr": "No output reports HDR (PQ) support in its EDID.",
+    "not_hdr": "Without HDR: {outputs}",
+    "how": "A test fills that monitor with a pattern and switches it to HDR. Use the arrow keys until the square disappears (black level: until it just shows), then press Enter to save or Esc to cancel. H hides the text."
+  },
+  "message": {
+    "saved": "{output}: saved {key} = {value}",
+    "reset": "{output}: removed {key}; the EDID value applies",
+    "not_in_file": "{key} is not set in the config file",
+    "cancelled": "Test cancelled; nothing changed"
+  },
+  "error": {
+    "no_umbriel": "Umbriel is not running.",
+    "no_helper": "Cannot run the pattern helper ({helper}). Build and install umbriel-hdr-pattern, or set its path in the plugin settings.",
+    "override": "Umbriel refused a temporary setting: {message}",
+    "read_config": "Cannot read {path}: {message}",
+    "invalid_config": "Umbriel rejected the edited config, so it was put back: {message}"
+  }
+}

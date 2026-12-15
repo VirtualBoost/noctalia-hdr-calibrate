@@ -1,0 +1,57 @@
+# HDR Calibration - measure an HDR monitor's real luminance range under Umbriel.
+#
+# service -> the only entry that runs commands: lists the outputs and their
+#            Umbriel HDR keys, runs the pattern helper, and writes results to
+#            Umbriel's config file. State goes out on "hdrcal.state", requests
+#            come in on "hdrcal.request".
+# panel   -> one card per HDR output with a test button per value
+# bar     -> a glyph that opens the panel
+
+id = "virtualboost/hdr-calibrate"
+name = "HDR Calibration"
+version = "0.1.0"
+plugin_api = 54
+author = "virtualboost"
+license = "MIT"
+dependencies = ["umbriel"]
+tags = ["umbriel", "display", "utility"]
+icon = "hdr"
+description = "Calibrate an HDR monitor's peak, full-screen and black luminance for Umbriel with test patterns."
+
+[[setting]]
+key = "helper_command"
+type = "string"
+label_key = "settings.helper_command.label"
+description_key = "settings.helper_command.description"
+default = "umbriel-hdr-pattern"
+
+[[setting]]
+key = "config_path"
+type = "string"
+label_key = "settings.config_path.label"
+description_key = "settings.config_path.description"
+default = "~/.config/umbriel/config.toml"
+
+[[setting]]
+key = "lift_metadata"
+type = "bool"
+label_key = "settings.lift_metadata.label"
+description_key = "settings.lift_metadata.description"
+default = true
+
+[[service]]
+id = "service"
+entry = "service.luau"
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 440
+height = 600
+placement = "attached"
+position = "auto"
+open_near_click = true
+
+[[widget]]
+id = "bar"
+entry = "bar.luau"
