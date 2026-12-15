@@ -18,7 +18,7 @@
     "peak": "Peak brightness",
     "peak_hint": "10% window · hdr_max_luminance",
     "full": "Full-screen brightness",
-    "full_hint": "Whole screen · hdr_max_average_luminance",
+    "full_hint": "Needs a light meter; EDID value · hdr_max_average_luminance",
     "black": "Black level",
     "black_hint": "Darkest visible step · hdr_min_luminance"
   },
@@ -34,6 +34,7 @@
   },
   "button": {
     "test": "Test",
+    "no_test": "Can't be judged by eye: the monitor dims the whole screen evenly. Use the EDID value or a light meter reading.",
     "reset": "Remove the saved value, so the monitor's EDID applies again",
     "refresh": "Refresh",
     "settings": "Settings"

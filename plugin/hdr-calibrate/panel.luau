@@ -7,7 +7,7 @@
 
 local ROWS = {
   { test = "peak", key = "row.peak", hint = "row.peak_hint", glyph = "sun-high" },
-  { test = "full", key = "row.full", hint = "row.full_hint", glyph = "sun" },
+  { test = "full", key = "row.full", hint = "row.full_hint", glyph = "sun", infoOnly = true },
   { test = "black", key = "row.black", hint = "row.black_hint", glyph = "moon" },
 }
 local EDID_FIELDS = { peak = "max", full = "max_average", black = "min" }
@@ -64,7 +64,8 @@ local function row(output, spec)
       glyph = "player-play",
       variant = "outline",
       controlSize = "sm",
-      enabled = not busy,
+      enabled = not busy and not spec.infoOnly,
+      tooltip = spec.infoOnly and tr("button.no_test") or nil,
       onClick = function()
         panel.close()
         request({ action = "test", connector = output.connector, test = spec.test })

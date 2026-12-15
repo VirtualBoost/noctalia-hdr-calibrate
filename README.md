@@ -7,8 +7,14 @@ EDID's guess.
 | Test | Pattern | Saves |
 | --- | --- | --- |
 | Peak brightness | 10% window at 10000 nits; raise the inner square until it disappears | `hdr_max_luminance` |
-| Full-screen brightness | Whole screen at 10000 nits; same inner square | `hdr_max_average_luminance` |
 | Black level | Black screen; raise a square until it just shows | `hdr_min_luminance` |
+
+Full-screen brightness (`hdr_max_average_luminance`) has no test. A monitor's
+power limiter, ABL on OLEDs, dims the whole frame evenly. A full-screen
+pattern therefore only finds the same clip point as the peak test, not the
+real full-screen brightness. The panel shows the configured value, or the
+EDID value if none is set, and can remove a saved value. Set it by hand from
+a light meter reading if you have one.
 
 ## Parts
 

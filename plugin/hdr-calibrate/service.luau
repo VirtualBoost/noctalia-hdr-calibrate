@@ -7,10 +7,13 @@
 -- override. On Enter the result goes into Umbriel's config file, which Umbriel
 -- reloads by itself. The file is validated after the edit and put back on error.
 
+-- "full" has no pattern test: an OLED's power limiter dims the whole frame evenly,
+-- so a full-screen pattern only finds the same clip point as the peak test. Its
+-- row stays so the value can be read and reset.
 local TESTS = {
-  peak = { key = "hdr_max_luminance", edid = "max", fallback = 1000, lift = true },
-  full = { key = "hdr_max_average_luminance", edid = "max_average", fallback = 400, lift = true },
-  black = { key = "hdr_min_luminance", edid = "min", fallback = 0, lift = false },
+  peak = { key = "hdr_max_luminance", edid = "max", fallback = 1000, lift = true, testable = true },
+  full = { key = "hdr_max_average_luminance", edid = "max_average", fallback = 400, lift = true, testable = false },
+  black = { key = "hdr_min_luminance", edid = "min", fallback = 0, lift = false, testable = true },
 }
 local LIFTED_KEYS = { "hdr_max_luminance", "hdr_max_average_luminance" }
 local COMMENT = "# measured with HDR Calibration"
@@ -442,7 +445,7 @@ local function launchHelper(output, test)
 end
 
 local function startTest(request)
-  if state.running ~= nil or TESTS[request.test] == nil then
+  if state.running ~= nil or TESTS[request.test] == nil or not TESTS[request.test].testable then
     return
   end
   local output = findOutput(request.connector)

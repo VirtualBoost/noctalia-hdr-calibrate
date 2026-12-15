@@ -35,7 +35,7 @@
 #include "viewporter-client-protocol.h"
 #include "wlr-layer-shell-unstable-v1-client-protocol.h"
 
-enum test_kind { TEST_PEAK, TEST_FULL, TEST_BLACK };
+enum test_kind { TEST_PEAK, TEST_BLACK };
 
 static const double kBlackMax = 6.5535;  // hdr_min_luminance's range in Umbriel
 static const double kBlackStep = 0.0001; // smallest non-zero black level
@@ -202,10 +202,6 @@ static void draw_frame(struct app* app, struct buffer* buffer) {
     fill_rect(buffer, (width - window) / 2, (height - window) / 2, window, window, grey(app->pattern_nits));
     fill_rect(buffer, (width - inner) / 2, (height - inner) / 2, inner, inner, grey(app->value));
     break;
-  case TEST_FULL:
-    fill_rect(buffer, 0, 0, width, height, grey(app->pattern_nits));
-    fill_rect(buffer, (width - inner) / 2, (height - inner) / 2, inner, inner, grey(app->value));
-    break;
   case TEST_BLACK:
     fill_rect(buffer, 0, 0, width, height, black);
     fill_rect(buffer, (width - window) / 2, (height - window) / 2, window, window, grey(app->value));
@@ -216,9 +212,8 @@ static void draw_frame(struct app* app, struct buffer* buffer) {
     return;
   }
 
-  static const char* titles[] = {"Peak brightness (10% window)", "Full-screen brightness", "Black level"};
+  static const char* titles[] = {"Peak brightness (10% window)", "Black level"};
   static const char* goals[] = {
-      "Raise the value until the inner square disappears",
       "Raise the value until the inner square disappears",
       "Raise the value until the square is just visible",
   };
@@ -244,17 +239,6 @@ static void draw_frame(struct app* app, struct buffer* buffer) {
 
   // Text stays dim near black, so it does not flood the eye during the black test.
   const uint64_t ink = grey(app->test == TEST_BLACK ? 8.0 : 120.0);
-  if (app->test == TEST_FULL) {
-    int widest = text_width(help, help_scale);
-    if (text_width(goals[app->test], goal_scale) > widest) {
-      widest = text_width(goals[app->test], goal_scale);
-    }
-    const int pad = unit * 6;
-    fill_rect(
-        buffer, (width - widest) / 2 - pad, top - pad, widest + 2 * pad,
-        y_help + FONT_HEIGHT * help_scale + pad - (top - pad), black
-    );
-  }
   draw_centered(buffer, y_title, title_scale, titles[app->test], ink);
   draw_centered(buffer, y_value, value_scale, value_line, ink);
   draw_centered(buffer, y_goal, goal_scale, goals[app->test], ink);
@@ -797,7 +781,7 @@ static int print_edid(const char* connector) {
 static void usage(void) {
   fprintf(
       stderr,
-      "usage: umbriel-hdr-pattern --output <connector> --test <peak|full|black> [--value <nits>] [--pattern <nits>]\n"
+      "usage: umbriel-hdr-pattern --output <connector> --test <peak|black> [--value <nits>] [--pattern <nits>]\n"
       "       umbriel-hdr-pattern --edid <connector>\n"
   );
 }
@@ -947,8 +931,6 @@ int main(int argc, char** argv) {
     } else if (strcmp(arg, "--test") == 0) {
       if (strcmp(next, "peak") == 0) {
         app.test = TEST_PEAK;
-      } else if (strcmp(next, "full") == 0) {
-        app.test = TEST_FULL;
       } else if (strcmp(next, "black") == 0) {
         app.test = TEST_BLACK;
       } else {
