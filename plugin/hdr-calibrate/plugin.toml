@@ -46,7 +46,7 @@ entry = "service.luau"
 [[panel]]
 id = "panel"
 entry = "panel.luau"
-width = 440
+width = 600
 height = 600
 placement = "attached"
 position = "auto"
