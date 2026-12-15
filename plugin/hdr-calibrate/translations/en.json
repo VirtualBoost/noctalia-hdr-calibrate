@@ -32,7 +32,7 @@
     "hdr_mode": "hdr = {mode}"
   },
   "button": {
-    "test": "Test",
+    "test": "Calibrate",
     "reset": "Remove the saved value, so the monitor's EDID applies again",
     "refresh": "Refresh",
     "settings": "Settings"
@@ -47,7 +47,7 @@
     "saved": "{output}: saved {key} = {value}",
     "reset": "{output}: removed {key}; the EDID value applies",
     "not_in_file": "{key} is not set in the config file",
-    "cancelled": "Test cancelled; nothing changed"
+    "cancelled": "Calibration cancelled; nothing changed"
   },
   "error": {
     "no_umbriel": "Umbriel is not running.",
