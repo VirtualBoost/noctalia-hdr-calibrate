@@ -30,8 +30,10 @@ reading.
   encoded at N nits reaches the monitor as N nits. `--edid <connector>` prints
   the monitor's own HDR static metadata as JSON.
 - `plugin/hdr-calibrate/`: the Noctalia plugin. Its service forces
-  `hdr = "on"` for the test (and, for the brightness tests, lifts the HDR
-  metadata to 10000 nits) as runtime overrides, runs the helper, restores every
+  `hdr = "on"` for the test and sends the monitor's own EDID luminance as the
+  HDR metadata, as runtime overrides. A monitor that tone-maps toward the
+  metadata then has nothing to compress and clips at its real limit, whatever
+  value was saved before. It runs the helper, restores every
   override, and writes the result to Umbriel's config file. The file is
   validated after the edit and put back if Umbriel rejects it; the previous
   version stays next to it as `config.toml.hdrcal.bak`.

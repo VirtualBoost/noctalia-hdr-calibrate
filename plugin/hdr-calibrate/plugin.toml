@@ -32,13 +32,6 @@ label_key = "settings.config_path.label"
 description_key = "settings.config_path.description"
 default = "~/.config/umbriel/config.toml"
 
-[[setting]]
-key = "lift_metadata"
-type = "bool"
-label_key = "settings.lift_metadata.label"
-description_key = "settings.lift_metadata.description"
-default = true
-
 [[service]]
 id = "service"
 entry = "service.luau"

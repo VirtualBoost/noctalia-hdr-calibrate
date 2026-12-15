@@ -1,20 +1,28 @@
 --!nonstrict
 -- HDR Calibration service - the only entry that runs commands.
 --
--- A test: force `hdr = "on"` on the output (and, for the brightness tests, lift
--- the HDR metadata to 10000 nits so the monitor does not tone-map toward the old
--- value) as runtime overrides, start the pattern helper, then restore every
--- override. On Enter the result goes into Umbriel's config file, which Umbriel
+-- A test: force `hdr = "on"` on the output and send the monitor's own EDID
+-- luminance as the HDR metadata, as runtime overrides; start the pattern helper,
+-- then restore every override. On Enter the result goes into Umbriel's config file, which Umbriel
 -- reloads by itself. The file is validated after the edit and put back on error.
 
 -- hdr_max_average_luminance has no test: an OLED's power limiter dims the whole
 -- frame evenly, so a full-screen pattern only finds the same clip point as the
--- peak test. The peak test still lifts it, so it cannot cap the pattern.
+-- peak test.
 local TESTS = {
-  peak = { key = "hdr_max_luminance", edid = "max", fallback = 1000, lift = true },
-  black = { key = "hdr_min_luminance", edid = "min", fallback = 0, lift = false },
+  peak = { key = "hdr_max_luminance", edid = "max", fallback = 1000 },
+  black = { key = "hdr_min_luminance", edid = "min", fallback = 0 },
 }
-local LIFTED_KEYS = { "hdr_max_luminance", "hdr_max_average_luminance" }
+-- During a test the metadata is the monitor's own EDID claim, not the configured
+-- value. A monitor that tone-maps toward the metadata then has nothing to
+-- compress, so it clips at its real limit. A stale saved value (from another
+-- monitor mode, say) or a lifted 10000 would make it roll off instead, and the
+-- square would only fade.
+local EDID_METADATA = {
+  { key = "hdr_max_luminance", field = "max", min = 1, max = 10000, decimals = 0 },
+  { key = "hdr_max_average_luminance", field = "max_average", min = 1, max = 10000, decimals = 0 },
+  { key = "hdr_min_luminance", field = "min", min = 0, max = 6.5535, decimals = 4 },
+}
 local COMMENT = "# measured with HDR Calibration"
 local TIMEOUT_MS = 8000
 
@@ -473,9 +481,14 @@ local function startTest(request)
   publish()
 
   local overrides = { { key = outputKey(output.configName, "hdr"), value = '"on"' } }
-  if TESTS[request.test].lift and noctalia.getConfig("lift_metadata") ~= false then
-    for _, key in ipairs(LIFTED_KEYS) do
-      table.insert(overrides, { key = outputKey(output.configName, key), value = "10000" })
+  local edid = type(output.edid) == "table" and output.edid or {}
+  for _, meta in ipairs(EDID_METADATA) do
+    local value = edid[meta.field]
+    if type(value) == "number" and value >= meta.min and value <= meta.max then
+      table.insert(overrides, {
+        key = outputKey(output.configName, meta.key),
+        value = string.format("%." .. meta.decimals .. "f", value),
+      })
     end
   end
 

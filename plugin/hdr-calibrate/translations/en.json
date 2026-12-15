@@ -8,10 +8,6 @@
     "config_path": {
       "label": "Umbriel config file",
       "description": "Where calibrated values are saved. Umbriel reloads it by itself."
-    },
-    "lift_metadata": {
-      "label": "Lift HDR metadata during tests",
-      "description": "Send 10000 nits as the content's maximum while a brightness test runs, so a monitor that tone-maps to the metadata does not hide its real limit."
     }
   },
   "row": {
