@@ -23,11 +23,14 @@ reading.
 
 ## Parts
 
-- `helper/`: `umbriel-hdr-pattern`, a small Wayland client. It draws the
-  pattern full-screen on one output as a layer-shell overlay, in 16-bit
-  `XBGR16161616` tagged BT.2020/PQ through color-management-v1. On an HDR
-  output Umbriel passes PQ through without tone mapping or scaling, so a pixel
-  encoded at N nits reaches the monitor as N nits. `--edid <connector>` prints
+- `plugin/hdr-calibrate/native/`: C source of `umbriel-hdr-pattern`, a small
+  Wayland client. The service runs `make -C native` when it starts, which
+  builds it into `plugin/hdr-calibrate/bin/` the first time and again only
+  when the source changes. The helper draws the pattern full-screen on one
+  output as a layer-shell overlay, in 16-bit `XBGR16161616` tagged
+  BT.2020/PQ through color-management-v1. On an HDR output Umbriel passes PQ
+  through without tone mapping or scaling, so a pixel encoded at N nits
+  reaches the monitor as N nits. `--edid <connector>` prints
   the monitor's own HDR static metadata as JSON.
 - `plugin/hdr-calibrate/`: the Noctalia plugin. Its service forces
   `hdr = "on"` for the test and sends the monitor's own EDID luminance as the
@@ -40,11 +43,11 @@ reading.
 
 ## Install
 
-```sh
-cd helper
-meson setup build -Dprefix=$HOME/.local
-meson install -C build
+Building the helper needs `make`, `cc`, `pkg-config`, `wayland-scanner`,
+`wayland-protocols`, `wayland-client` and `libdisplay-info`. On Arch:
+`pacman -S --needed base-devel wayland wayland-protocols libdisplay-info`.
 
+```sh
 noctalia msg plugins source add local-hdr path ~/Kod/noctalia-hdr-calibrate/plugin
 noctalia msg plugins enable virtualboost/hdr-calibrate
 ```
@@ -65,8 +68,11 @@ Add the "HDR Calibration" widget to a bar, or open the panel with
 
 ## Notes
 
-- Monitors that tone-map in their HDR mode fade the square out instead of
-  clipping it. The point where it becomes indistinguishable is still the value
-  to give games: content above it is compressed by the monitor anyway.
+- A monitor mode can change the EDID values (the AW3225QF reports 993 nits in
+  HDR Peak 1000 and 427 in True Black 400). Calibrate again after switching.
+- If the square only fades and never disappears, the monitor is rolling off
+  instead of clipping. Check its on-screen menu for an HDR tone-mapping option
+  in that mode. The point where the square becomes indistinguishable is still
+  the value to give games.
 - Needs Umbriel with per-output `hdr_*_luminance` keys (the luminance override
   patch on the `patches` branch).

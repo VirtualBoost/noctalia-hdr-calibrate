@@ -39,10 +39,20 @@ local function publish()
   noctalia.state.set("hdrcal.state", state)
 end
 
-local function helperPath()
+-- The helper ships as C source in native/ and is built into bin/. The setting
+-- only matters for running some other build of it.
+local function customHelper()
   local helper = noctalia.getConfig("helper_command")
-  if type(helper) ~= "string" or helper == "" then
-    helper = "umbriel-hdr-pattern"
+  if type(helper) == "string" and noctalia.string.trim(helper) ~= "" then
+    return noctalia.string.trim(helper)
+  end
+  return nil
+end
+
+local function helperPath()
+  local helper = customHelper()
+  if helper == nil then
+    return (noctalia.pluginDir() or ".") .. "/bin/umbriel-hdr-pattern"
   end
   -- A bare name the session's PATH does not know (it rarely has ~/.local/bin)
   -- falls back to a user install.
@@ -97,7 +107,60 @@ end
 
 -- ---- Outputs ----------------------------------------------------------------
 
+-- Runs `make -C native` once per service start. make rebuilds only when the
+-- source is newer than bin/, so this is quick and picks up plugin updates.
+local helperBuilt = false
+local buildWaiters = nil
+
+local function ensureHelper(onDone)
+  if helperBuilt or customHelper() ~= nil then
+    onDone(true)
+    return
+  end
+  if buildWaiters ~= nil then
+    table.insert(buildWaiters, onDone)
+    return
+  end
+  buildWaiters = { onDone }
+  local function finish(ok)
+    helperBuilt = ok
+    local waiters = buildWaiters
+    buildWaiters = nil
+    for _, waiter in ipairs(waiters) do
+      waiter(ok)
+    end
+  end
+  local native = (noctalia.pluginDir() or ".") .. "/native"
+  local started = noctalia.runAsync({ "make", "-C", native }, function(result)
+    if result.exitCode == 0 then
+      finish(true)
+      return
+    end
+    local output = (result.stderr ~= nil and result.stderr ~= "") and result.stderr or (result.stdout or "")
+    noctalia.log("hdr-calibrate: building the pattern helper failed: " .. output)
+    local lastLine = string.match(noctalia.string.trim(output), "([^\n]*)$") or ""
+    state.error = tr("error.build_failed", { message = lastLine })
+    finish(false)
+  end, 60000)
+  if not started then
+    state.error = tr("error.build_failed", { message = "make" })
+    finish(false)
+  end
+end
+
+local refreshOutputs
+
 local function refresh()
+  ensureHelper(function(ok)
+    if ok then
+      refreshOutputs()
+    else
+      publish()
+    end
+  end)
+end
+
+function refreshOutputs()
   refreshToken += 1
   local token = refreshToken
   noctalia.runAsync({ "umbriel", "outputs", "--json" }, function(result)

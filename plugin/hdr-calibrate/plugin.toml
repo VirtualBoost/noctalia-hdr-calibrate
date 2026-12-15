@@ -13,7 +13,7 @@ version = "0.1.0"
 plugin_api = 54
 author = "virtualboost"
 license = "MIT"
-dependencies = ["umbriel", "umbriel-hdr-pattern", "sleep"]
+dependencies = ["umbriel", "sleep", "make", "cc", "pkg-config", "wayland-scanner", "wayland-protocols", "wayland-client", "libdisplay-info"]
 tags = ["umbriel", "display", "utility"]
 icon = "hdr"
 description = "Calibrate an HDR monitor's peak brightness and black level for Umbriel with test patterns."
@@ -23,7 +23,7 @@ key = "helper_command"
 type = "string"
 label_key = "settings.helper_command.label"
 description_key = "settings.helper_command.description"
-default = "umbriel-hdr-pattern"
+default = ""
 
 [[setting]]
 key = "config_path"

@@ -3,7 +3,7 @@
   "settings": {
     "helper_command": {
       "label": "Pattern helper",
-      "description": "Path or name of the umbriel-hdr-pattern program that draws the test patterns."
+      "description": "Leave empty to use the helper built from the plugin's own source. Set a path or command name only to run another build of umbriel-hdr-pattern."
     },
     "config_path": {
       "label": "Umbriel config file",
@@ -47,7 +47,8 @@
   },
   "error": {
     "no_umbriel": "Umbriel is not running.",
-    "no_helper": "Cannot run the pattern helper ({helper}). Build and install umbriel-hdr-pattern, or set its path in the plugin settings.",
+    "no_helper": "Cannot run the pattern helper ({helper}). Check the path in the plugin settings, or leave it empty to use the built-in one.",
+    "build_failed": "Could not build the pattern helper: {message}. It needs make, cc, pkg-config, wayland-scanner, wayland-protocols, wayland-client and libdisplay-info.",
     "override": "Umbriel refused a temporary setting: {message}",
     "read_config": "Cannot read {path}: {message}",
     "invalid_config": "Umbriel rejected the edited config, so it was put back: {message}"
