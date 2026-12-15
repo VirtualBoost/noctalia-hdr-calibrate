@@ -494,6 +494,10 @@ local function launchHelper(output, test)
     "--output", shellQuote(output.connector),
     "--test", test,
     "--value", formatValue(test, start),
+    "--title", shellQuote(tr("pattern." .. test .. "_title")),
+    "--goal", shellQuote(tr("pattern." .. test .. "_goal")),
+    "--keys", shellQuote(tr("pattern." .. test .. "_keys")),
+    "--unit", shellQuote(tr("pattern.unit")),
   }, " ")
 
   local started = noctalia.runStream(command, function(line)

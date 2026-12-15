@@ -78,6 +78,11 @@ struct app {
   double value;
   double pattern_nits;
   bool show_text;
+  // On-screen texts; NULL uses the built-in English.
+  const char* title;
+  const char* goal;
+  const char* keys;
+  const char* unit;
 
   struct wl_surface* surface;
   struct zwlr_layer_surface_v1* layer_surface;
@@ -160,14 +165,52 @@ static void fill_rect(struct buffer* buffer, int x, int y, int width, int height
   }
 }
 
-static int text_width(const char* text, int scale) { return (int)strlen(text) * (FONT_WIDTH + 1) * scale - scale; }
+// Decodes one UTF-8 character and advances *text past it. Malformed bytes come
+// back as U+FFFD, which draws as a blank.
+static uint32_t utf8_next(const char** text) {
+  const unsigned char* p = (const unsigned char*)*text;
+  uint32_t c = p[0];
+  int extra = 0;
+  if (c >= 0xF0 && c < 0xF8) {
+    c &= 0x07;
+    extra = 3;
+  } else if (c >= 0xE0) {
+    c &= 0x0F;
+    extra = 2;
+  } else if (c >= 0xC0) {
+    c &= 0x1F;
+    extra = 1;
+  } else if (c >= 0x80) {
+    *text += 1;
+    return 0xFFFD;
+  }
+  for (int i = 1; i <= extra; ++i) {
+    if ((p[i] & 0xC0) != 0x80) {
+      *text += i;
+      return 0xFFFD;
+    }
+    c = (c << 6) | (p[i] & 0x3F);
+  }
+  *text += 1 + extra;
+  return c;
+}
+
+static int text_width(const char* text, int scale) {
+  int count = 0;
+  while (*text != '\0') {
+    utf8_next(&text);
+    ++count;
+  }
+  return count * (FONT_WIDTH + 1) * scale - scale;
+}
 
 static void draw_text(struct buffer* buffer, int x, int y, int scale, const char* text, uint64_t pixel) {
-  for (const char* c = text; *c != '\0'; ++c) {
-    const uint8_t* rows = font_glyph(*c);
-    for (int row = 0; row < FONT_HEIGHT; ++row) {
+  while (*text != '\0') {
+    const struct font_glyph* glyph = font_glyph(utf8_next(&text));
+    for (int row = -FONT_MARK_HEIGHT; row < FONT_HEIGHT; ++row) {
+      const uint8_t bits = row < 0 ? glyph->mark[row + FONT_MARK_HEIGHT] : glyph->rows[row];
       for (int col = 0; col < FONT_WIDTH; ++col) {
-        if (rows[row] & (1u << (FONT_WIDTH - 1 - col))) {
+        if (bits & (1u << (FONT_WIDTH - 1 - col))) {
           fill_rect(buffer, x + col * scale, y + row * scale, scale, scale, pixel);
         }
       }
@@ -217,14 +260,17 @@ static void draw_frame(struct app* app, struct buffer* buffer) {
       "Raise the value until the inner square disappears",
       "Raise the value until the square is just visible",
   };
-  const char* help = app->test == TEST_BLACK
+  const char* title = app->title != NULL ? app->title : titles[app->test];
+  const char* goal = app->goal != NULL ? app->goal : goals[app->test];
+  const char* help = app->keys != NULL ? app->keys
+      : app->test == TEST_BLACK
       ? "Up/Down x1.25   Left/Right x1.05   PgUp/PgDn x2   Enter save   Esc cancel   H hide text"
       : "Up/Down 10   Left/Right 1   PgUp/PgDn 100   Enter save   Esc cancel   H hide text";
 
   char number[32];
-  char value_line[64];
+  char value_line[160];
   format_value(app, number, sizeof(number));
-  snprintf(value_line, sizeof(value_line), "%s nits", number);
+  snprintf(value_line, sizeof(value_line), "%s %s", number, app->unit != NULL ? app->unit : "nits");
 
   const int unit = height / 540 > 1 ? height / 540 : 1;
   const int title_scale = unit * 2;
@@ -239,9 +285,9 @@ static void draw_frame(struct app* app, struct buffer* buffer) {
 
   // Text stays dim near black, so it does not flood the eye during the black test.
   const uint64_t ink = grey(app->test == TEST_BLACK ? 8.0 : 120.0);
-  draw_centered(buffer, y_title, title_scale, titles[app->test], ink);
+  draw_centered(buffer, y_title, title_scale, title, ink);
   draw_centered(buffer, y_value, value_scale, value_line, ink);
-  draw_centered(buffer, y_goal, goal_scale, goals[app->test], ink);
+  draw_centered(buffer, y_goal, goal_scale, goal, ink);
   draw_centered(buffer, y_help, help_scale, help, ink);
 }
 
@@ -782,7 +828,9 @@ static void usage(void) {
   fprintf(
       stderr,
       "usage: umbriel-hdr-pattern --output <connector> --test <peak|black> [--value <nits>] [--pattern <nits>]\n"
+      "                           [--title <text>] [--goal <text>] [--keys <text>] [--unit <text>]\n"
       "       umbriel-hdr-pattern --edid <connector>\n"
+      "The texts are UTF-8 and replace the built-in English on screen.\n"
   );
 }
 
@@ -941,6 +989,14 @@ int main(int argc, char** argv) {
       app.value = strtod(next, NULL);
     } else if (strcmp(arg, "--pattern") == 0) {
       app.pattern_nits = strtod(next, NULL);
+    } else if (strcmp(arg, "--title") == 0) {
+      app.title = next;
+    } else if (strcmp(arg, "--goal") == 0) {
+      app.goal = next;
+    } else if (strcmp(arg, "--keys") == 0) {
+      app.keys = next;
+    } else if (strcmp(arg, "--unit") == 0) {
+      app.unit = next;
     } else {
       usage();
       return 2;

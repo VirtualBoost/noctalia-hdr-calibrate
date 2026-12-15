@@ -11,9 +11,9 @@
     }
   },
   "row": {
-    "peak": "Toppljusstyrka",
+    "peak": "Peak brightness",
     "peak_hint": "10 % fönster",
-    "black": "Svartnivå",
+    "black": "Black level",
     "black_hint": "Mörkaste synliga steget",
     "black_note": "Främst för LCD-skärmar, där bakgrundsbelysningen får svart att lysa lite och spel kan lyfta skuggdetaljer över den nivån. På en OLED är svart en släckt pixel, så värdet påverkar knappt något och EDID-värdet räcker."
   },
@@ -39,7 +39,7 @@
     "loading": "Läser in skärmar…",
     "no_hdr": "Ingen skärm anger stöd för HDR (PQ) i sin EDID.",
     "not_hdr": "Utan HDR: {outputs}",
-    "how": "Ett test fyller skärmen med ett mönster och slår på HDR. Använd piltangenterna tills rutan försvinner (svartnivå: tills den precis syns), tryck sedan Enter för att spara eller Esc för att avbryta. H döljer texten."
+    "how": "Ett test fyller skärmen med ett mönster och slår på HDR. Använd piltangenterna tills rutan försvinner (Black level: tills den precis syns), tryck sedan Enter för att spara eller Esc för att avbryta. H döljer texten."
   },
   "message": {
     "saved": "{output}: sparade {key} = {value}",
@@ -54,5 +54,14 @@
     "override": "Umbriel nekade en tillfällig inställning: {message}",
     "read_config": "Kan inte läsa {path}: {message}",
     "invalid_config": "Umbriel underkände den ändrade konfigurationen, så den återställdes: {message}"
+  },
+  "pattern": {
+    "peak_title": "Peak brightness (10 % fönster)",
+    "peak_goal": "Höj värdet tills den inre rutan försvinner",
+    "peak_keys": "Upp/Ned 10   Vänster/Höger 1   PgUp/PgDn 100   Enter spara   Esc avbryt   H dölj text",
+    "black_title": "Black level",
+    "black_goal": "Höj värdet tills rutan precis syns",
+    "black_keys": "Upp/Ned x1.25   Vänster/Höger x1.05   PgUp/PgDn x2   Enter spara   Esc avbryt   H dölj text",
+    "unit": "nits"
   }
 }

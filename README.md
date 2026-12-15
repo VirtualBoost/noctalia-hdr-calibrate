@@ -31,7 +31,9 @@ reading.
   BT.2020/PQ through color-management-v1. On an HDR output Umbriel passes PQ
   through without tone mapping or scaling, so a pixel encoded at N nits
   reaches the monitor as N nits. `--edid <connector>` prints
-  the monitor's own HDR static metadata as JSON.
+  the monitor's own HDR static metadata as JSON. The on-screen texts come
+  from the plugin's translations through `--title`, `--goal`, `--keys` and
+  `--unit`; its bitmap font covers ASCII plus Å, Ä and Ö.
 - `plugin/hdr-calibrate/`: the Noctalia plugin. Its service forces
   `hdr = "on"` for the test and sends the monitor's own EDID luminance as the
   HDR metadata, as runtime overrides. A monitor that tone-maps toward the
@@ -39,7 +41,8 @@ reading.
   value was saved before. It runs the helper, restores every
   override, and writes the result to Umbriel's config file. The file is
   validated after the edit and put back if Umbriel rejects it; the previous
-  version stays next to it as `config.toml.hdrcal.bak`.
+  version stays next to it as `config.toml.hdrcal.bak`. Translations:
+  English and Swedish, in `translations/`.
 
 ## Install
 

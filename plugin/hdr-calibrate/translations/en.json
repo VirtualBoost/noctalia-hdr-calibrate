@@ -54,5 +54,14 @@
     "override": "Umbriel refused a temporary setting: {message}",
     "read_config": "Cannot read {path}: {message}",
     "invalid_config": "Umbriel rejected the edited config, so it was put back: {message}"
+  },
+  "pattern": {
+    "peak_title": "Peak brightness (10% window)",
+    "peak_goal": "Raise the value until the inner square disappears",
+    "peak_keys": "Up/Down 10   Left/Right 1   PgUp/PgDn 100   Enter save   Esc cancel   H hide text",
+    "black_title": "Black level",
+    "black_goal": "Raise the value until the square is just visible",
+    "black_keys": "Up/Down x1.25   Left/Right x1.05   PgUp/PgDn x2   Enter save   Esc cancel   H hide text",
+    "unit": "nits"
   }
 }
