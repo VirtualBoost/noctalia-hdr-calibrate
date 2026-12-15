@@ -18,7 +18,8 @@
     "peak": "Peak brightness",
     "peak_hint": "10% window · hdr_max_luminance",
     "black": "Black level",
-    "black_hint": "Darkest visible step · hdr_min_luminance"
+    "black_hint": "Darkest visible step · hdr_min_luminance",
+    "black_note": "Mostly for LCDs, where the backlight makes black glow a little and games can lift shadow detail above it. On an OLED black is an unlit pixel, so this value barely changes anything and the EDID value is fine."
   },
   "value": {
     "set": "{value} nits",

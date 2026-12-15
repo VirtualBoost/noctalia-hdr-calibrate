@@ -9,6 +9,11 @@ EDID's guess.
 | Peak brightness | 10% window at 10000 nits; raise the inner square until it disappears | `hdr_max_luminance` |
 | Black level | Black screen; raise a square until it just shows | `hdr_min_luminance` |
 
+Black level matters mostly on LCDs. Their backlight leaks, so "black" is
+around 0.02–0.1 nits, and a game that knows this can keep shadow detail
+above it. On an OLED black is an unlit pixel at about 0 nits. Any value
+there, measured or from the EDID, gives the same picture.
+
 Full-screen brightness (`hdr_max_average_luminance`) has no test. A monitor's
 power limiter, ABL on OLEDs, dims the whole frame evenly. A full-screen
 pattern therefore only finds the same clip point as the peak test, not the

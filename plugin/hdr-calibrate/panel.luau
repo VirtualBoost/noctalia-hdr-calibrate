@@ -7,7 +7,7 @@
 
 local ROWS = {
   { test = "peak", key = "row.peak", hint = "row.peak_hint", glyph = "sun-high" },
-  { test = "black", key = "row.black", hint = "row.black_hint", glyph = "moon" },
+  { test = "black", key = "row.black", hint = "row.black_hint", glyph = "moon", note = "row.black_note" },
 }
 local EDID_FIELDS = { peak = "max", black = "min" }
 
@@ -51,7 +51,7 @@ end
 local function row(output, spec)
   local text, color = valueLabel(output, spec.test)
   local busy = snapshot.running ~= nil
-  return ui.row({ key = `{output.connector}-{spec.test}`, gap = 8, align = "center" }, {
+  local line = ui.row({ gap = 8, align = "center" }, {
     ui.glyph({ name = spec.glyph, size = 16, color = "on_surface_variant" }),
     ui.column({ gap = 1, flexGrow = 1 }, {
       ui.label({ text = tr(spec.key), fontSize = 12, fontWeight = "medium" }),
@@ -80,6 +80,11 @@ local function row(output, spec)
       end,
     }),
   })
+  local children = { line }
+  if spec.note ~= nil then
+    table.insert(children, ui.label({ text = tr(spec.note), fontSize = 10, color = "on_surface_variant", wrap = true }))
+  end
+  return ui.column({ key = `{output.connector}-{spec.test}`, gap = 4 }, children)
 end
 
 local function outputCard(output)
