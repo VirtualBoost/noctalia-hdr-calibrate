@@ -6,8 +6,8 @@ EDID's guess.
 
 | Test | Pattern | Saves |
 | --- | --- | --- |
-| Peak brightness | 10% window at 10000 nits; raise the inner square until it disappears | `hdr_max_luminance` |
-| Black level | Black screen; raise a square until it just shows | `hdr_min_luminance` |
+| Peak brightness | 10% window at 10000 nits; raise the inner square from 100 nits until it disappears | `hdr_max_luminance` |
+| Black level | Black screen; raise a square from 0 until it just shows | `hdr_min_luminance` |
 
 Black level matters mostly on LCDs. Their backlight leaks, so "black" is
 around 0.02–0.1 nits, and a game that knows this can keep shadow detail

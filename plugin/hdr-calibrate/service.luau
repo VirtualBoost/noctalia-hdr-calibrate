@@ -10,8 +10,8 @@
 -- frame evenly, so a full-screen pattern only finds the same clip point as the
 -- peak test.
 local TESTS = {
-  peak = { key = "hdr_max_luminance", edid = "max", fallback = 1000 },
-  black = { key = "hdr_min_luminance", edid = "min", fallback = 0 },
+  peak = { key = "hdr_max_luminance", edid = "max", start = 100 },
+  black = { key = "hdr_min_luminance", edid = "min", start = 0 },
 }
 -- During a test the metadata is the monitor's own EDID claim, not the configured
 -- value. A monitor that tone-maps toward the metadata then has nothing to
@@ -484,13 +484,10 @@ end
 
 local function launchHelper(output, test)
   local spec = TESTS[test]
-  local start = output.values[test]
-  if start == nil and type(output.edid) == "table" and type(output.edid[spec.edid]) == "number" and output.edid[spec.edid] > 0 then
-    start = output.edid[spec.edid]
-  end
-  if start == nil then
-    start = spec.fallback
-  end
+  -- Always start low and work upward, so the old value cannot anchor the
+  -- judgement: the square is plainly visible at first and you raise the value
+  -- until it disappears (black level: until it first shows).
+  local start = spec.start
 
   local command = table.concat({
     shellQuote(helperPath()),
