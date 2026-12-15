@@ -1,0 +1,58 @@
+{
+  "title": "HDR-kalibrering",
+  "settings": {
+    "helper_command": {
+      "label": "Testmönsterprogram",
+      "description": "Lämna tomt för att använda programmet som byggs från tilläggets egen källkod. Ange en sökväg eller ett kommandonamn bara om du vill köra en annan version av umbriel-hdr-pattern."
+    },
+    "config_path": {
+      "label": "Umbriels konfigurationsfil",
+      "description": "Här sparas de kalibrerade värdena. Umbriel läser in filen igen av sig själv."
+    }
+  },
+  "row": {
+    "peak": "Toppljusstyrka",
+    "peak_hint": "10 % fönster",
+    "black": "Svartnivå",
+    "black_hint": "Mörkaste synliga steget",
+    "black_note": "Främst för LCD-skärmar, där bakgrundsbelysningen får svart att lysa lite och spel kan lyfta skuggdetaljer över den nivån. På en OLED är svart en släckt pixel, så värdet påverkar knappt något och EDID-värdet räcker."
+  },
+  "value": {
+    "set": "{value} nits (kalibrerat)",
+    "edid": "{value} nits (EDID)",
+    "unknown": "okänt",
+    "live": "{value} nits…",
+    "testing": "startar…"
+  },
+  "card": {
+    "hdr_mode": "HDR: {mode}"
+  },
+  "button": {
+    "test": "Kalibrera",
+    "reset": "Återställ till EDID-värdet (tar bort {key})",
+    "refresh": "Uppdatera",
+    "settings": "Inställningar",
+    "test_tooltip": "Hitta värdet med ett testmönster och spara det som {key}",
+    "reset_edid": "Återställ till EDID-värdet, {edid} nits (tar bort {key})"
+  },
+  "panel": {
+    "loading": "Läser in skärmar…",
+    "no_hdr": "Ingen skärm anger stöd för HDR (PQ) i sin EDID.",
+    "not_hdr": "Utan HDR: {outputs}",
+    "how": "Ett test fyller skärmen med ett mönster och slår på HDR. Använd piltangenterna tills rutan försvinner (svartnivå: tills den precis syns), tryck sedan Enter för att spara eller Esc för att avbryta. H döljer texten."
+  },
+  "message": {
+    "saved": "{output}: sparade {key} = {value}",
+    "reset": "{output}: tog bort {key}; EDID-värdet gäller",
+    "not_in_file": "{key} är inte satt i konfigurationsfilen",
+    "cancelled": "Kalibreringen avbröts; inget ändrades"
+  },
+  "error": {
+    "no_umbriel": "Umbriel körs inte.",
+    "no_helper": "Kan inte köra testmönsterprogrammet ({helper}). Kontrollera sökvägen i tilläggets inställningar, eller lämna den tom för att använda det inbyggda.",
+    "build_failed": "Kunde inte bygga testmönsterprogrammet: {message}. Det behöver make, cc, pkg-config, wayland-scanner, wayland-protocols, wayland-client och libdisplay-info.",
+    "override": "Umbriel nekade en tillfällig inställning: {message}",
+    "read_config": "Kan inte läsa {path}: {message}",
+    "invalid_config": "Umbriel underkände den ändrade konfigurationen, så den återställdes: {message}"
+  }
+}
